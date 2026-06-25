@@ -1,96 +1,84 @@
-# DataLens: End-to-End Machine Learning Workflow & Inference Evaluation Platform
+# DataLens: Interactive Data Cleaning & ML Evaluation Platform
 
-DataLens is a full-stack, highly interactive web application designed to model the complete lifecycle of modern Machine Learning pipelines—spanning from data ingestion and quality diagnostics to model training, evaluation, and real-time "What-If" inference simulations.
+DataLens is an interactive web application for exploring a guided machine-learning workflow—from dataset upload and quality analysis to preprocessing configuration, model selection, and evaluation dashboards.
 
-Developed with a modular architecture, DataLens allows data scientists and engineers to inspect quality, execute multi-class cleaning transformations, train high-accuracy models, compare complex metrics, and visually evaluate local feature attributions using gamified SHAP (Shapley Additive exPlanations) force plots.
+The platform is designed to help users understand common data-quality issues such as missing values, duplicate records, outliers, class imbalance, and highly correlated features before training machine-learning models.
 
-## 🚀 Key Features
+Users can navigate through a structured workflow to inspect datasets, configure cleaning strategies, select machine-learning models, and compare evaluation metrics through a visual dashboard.
 
-### 1. Ingestion & Quality Profiling
-* **Dynamic Dataset Parsing:** Upload and analyze multiple data structures including multi-class classification (e.g., Customer Churn), numeric regression (e.g., Real Estate Valuations), and medical image arrays (e.g., Pneumonia Chest Scans).
-* **Automated Data Quality Checks:** Instant statistical reports highlighting missing values, high-correlation flags, duplicate records, class imbalances, and multidimensional outliers.
+> **Current status:** The application currently includes the complete interactive frontend workflow and demo dataset visualizations. Backend-powered CSV analysis, real preprocessing execution, and model training are being integrated incrementally.
 
-### 2. Preprocessing & Data Cleaning
-* **Vector Transformation Pipelines:** Configure pipeline scaling transformations such as **StandardScaler** variance normalizing, **One-Hot Encoding** for categorical inputs, and **Imputation** for missing parameters.
-* **Class Imbalance Mitigation:** Leverage simulated **SMOTE** (Synthetic Minority Over-sampling Technique) nearest-neighbors interpolation to synthesize records for highly skewed distributions.
+## Features
 
-### 3. Sandbox Training Engine
-* **Parallel Estimator Fitting:** Multi-model selector hosting SOTA models across task types:
-  * **Classification/Tabular:** LightGBM, CatBoost, Gradient Boosting, XGBoost, Support Vector Machines (SVM), and Multi-layer Perceptron (MLP).
-  * **Regression/Continuous:** Ridge, Lasso (L1 Regularized), Gradient Boosting Regressor, and XGBoost Regressor.
-  * **Image/Deep Learning:** DenseNet-121, Vision Transformer (ViT), and Custom sequential CNNs.
-* **Cross-Validation Simulation:** Control test/train division matrices, epochs, learning rates, and feature-selection thresholds to run GridSearchCV simulated optimization.
+* Guided workflow: Upload → Quality Analysis → Data Cleaning → Model Training → Results
+* Interactive dataset preview and data-quality dashboard
+* Visual summaries for missing values, duplicates, outliers, correlations, and class distribution
+* Cleaning configuration interface for imputation, duplicate removal, encoding, scaling, and imbalance handling
+* Model-selection interface for classification and regression workflows
+* Evaluation dashboard for metrics such as Accuracy, Precision, Recall, F1-score, ROC-AUC, MAE, RMSE, and R²
+* Model comparison tables and visual result summaries
+* Responsive dark SaaS-style dashboard UI
 
-### 4. Interactive What-If Playground & Evaluation
-* **Live Inference Sandbox:** Tinker with input parameters in real-time (e.g., customer tenure, monthly charges, contrast filters) to generate instant model predictions and diagnostic outputs.
-* **SHAP Force Plots:** Highly detailed gamified local attribution plots that explain exactly how each parameter contributes positively or negatively to the final prediction score.
-* **Comprehensive Metrics Hub:** Full-screen performance leaderboard comparison featuring ROC-AUC charts, Confusion Matrices, and training loss history curves.
+## Planned Backend Integration
 
----
+The next implementation phase will connect the interface to real dataset-processing services:
 
-## 🛠️ Technical Stack
+* CSV upload and validation
+* Pandas-based dataset profiling
+* Missing-value, duplicate, and outlier detection
+* User-configured preprocessing pipeline
+* Classification and regression model training
+* Real metric generation and model comparison
+* Downloadable cleaned datasets and reports
 
-* **Frontend:** React 19, TypeScript, Tailwind CSS v4, Lucide React (vector assets), Motion (canvas and interaction transitions).
-* **Backend:** Node.js, Express, tsx (TypeScript Execution), esbuild (production bundling).
-* **Database & Auth Integration:** Optional Firebase integration for authentication and state serialization.
+## Data Leakage Prevention Plan
 
----
+When backend model training is enabled, DataLens will follow a leakage-safe preprocessing workflow:
 
-## 📁 Directory Structure
+1. Split raw features and target values into training and test sets.
+2. Fit imputers, encoders, and scalers only on the training data.
+3. Transform the test data using preprocessing objects fitted on training data.
+4. Apply SMOTE only to the training split.
+5. Train models on processed training data and evaluate them on the untouched test split.
+
+## Tech Stack
+
+* **Frontend:** React, TypeScript, Vite, Tailwind CSS
+* **UI & Visuals:** Lucide React, Motion, custom dashboard components
+* **Backend Runtime:** Node.js, Express
+* **Planned ML Backend:** Python, FastAPI, Pandas, Scikit-learn, Imbalanced-learn, XGBoost
+
+## Project Structure
 
 ```text
-├── src/
-│   ├── components/
-│   │   ├── TopNav.tsx              # Interactive workflow pipeline navigator
-│   │   ├── DashboardView.tsx       # Overall analytical metrics and dataset selector
-│   │   ├── UploadView.tsx          # Data ingestion and structural parsing engine
-│   │   ├── QualityView.tsx         # Data profiling, outliers, and Gini checks
-│   │   ├── CleaningView.tsx        # Pipeline transformation and SMOTE balancing
-│   │   ├── TrainingView.tsx        # Grid search optimizer and model selector
-│   │   ├── PredictorPlayground.tsx  # Real-time inference What-If playground with SHAP Force Plots
-│   │   └── ResultsView.tsx         # Model leaderboards and confusion matrix evaluations
-│   ├── types.ts                    # Global TypeScript interfaces and model definitions
-│   ├── data.ts                     # Pre-packaged benchmarks and dataset structures
-│   ├── main.tsx                    # React client mounting entry
-│   └── index.css                   # Global styling and Tailwind CSS imports
-├── server.ts                       # Custom Node.js/Express server (handles asset serving & APIs)
-├── package.json                    # Project dependencies and workspace scripts
-└── vite.config.ts                  # Vite compilation guidelines
+src/
+├── components/
+│   ├── DashboardView.tsx
+│   ├── UploadView.tsx
+│   ├── QualityView.tsx
+│   ├── CleaningView.tsx
+│   ├── TrainingView.tsx
+│   ├── ResultsView.tsx
+│   └── TopNav.tsx
+├── data.ts
+├── types.ts
+├── main.tsx
+└── index.css
+
+server.ts
+package.json
+vite.config.ts
 ```
 
----
+## Run Locally
 
-## 🏁 Getting Started
-
-### Prerequisites
-Make sure you have [Node.js](https://nodejs.org/) installed on your machine.
-
-### Installation
-1. Clone the repository to your local computer:
-   ```bash
-   git clone <your-repo-url>
-   cd datalens
-   ```
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-### Running in Development
-Start the local server in development mode:
 ```bash
+git clone https://github.com/Akriti339/DataLens-Interactive-Data-Cleaning-ML-Evaluation.git
+cd DataLens-Interactive-Data-Cleaning-ML-Evaluation
+npm install
 npm run dev
 ```
-The application will launch on `http://localhost:3000`.
 
-### Building for Production
-Bundle the client assets and compile the Express server CJS module inside `dist/`:
-```bash
-npm run build
-```
+## Live Demo
 
-### Running in Production
-Run the production build:
-```bash
-npm run start
-```
+[Open DataLens](https://datalens-237082664432.asia-southeast1.run.app/)
